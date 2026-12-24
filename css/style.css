@@ -204,3 +204,7 @@ footer{margin-top:90px;color:#a5a19e;text-align:center}
 .world:not(.ripping) .r{visibility:hidden}
 html[lang=ar] .guard .big{font-size:min(30vw,72svh)}
 @media(max-width:760px){html[lang=ar] .guard .big{font-size:29vw}}
+
+.btn.alt{background:var(--white);color:var(--ink);margin-inline-start:10px}
+.btn[hidden]{display:none}
+@media(max-width:400px){.hero .btn{padding:16px 15px;font-size:15px}}

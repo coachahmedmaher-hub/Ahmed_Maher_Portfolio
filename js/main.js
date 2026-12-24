@@ -1,7 +1,10 @@
 {
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const root=document.documentElement;
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* phones report "reduce" for Reduce Motion and often for battery saver: start still, but let the visitor turn motion on */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let choice='';try{choice=localStorage.getItem('motion')||''}catch{} choice=choice||(/^motion-(on|off)$/.test(window.name)?window.name.slice(7):'');
+const calm=reduce&&choice!=='on';
 const motion=!calm&&!!window.gsap&&!!window.ScrollTrigger;
 let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 if(motion){root.classList.add('motion');gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true});}
@@ -15,7 +18,7 @@ $$('.rip').forEach(r=>{const w=innerWidth>760?1440:480,c=r.dataset.c==='paper'?'
 if(motion) $$('.build,.guard').forEach(w=>{
   const sheet=$('.sheet',w), pts=[],lean=(rnd()-.5)*16;
   for(let y=0,x=0;y<=100;y+=1.6+rnd()*1.6){x=x*.72+(rnd()-.5)*3.2;pts.push([50+lean*(y/100-.5)+x+Math.sin(y/9)*1.3,y]);}
-  pts.push([pts.at(-1)[0],100.5]);
+  pts.push([pts[pts.length-1][0],100.5]);
   const poly=(side,off)=>`polygon(${side<0?'0 0,':'100% 0,'}${pts.map(p=>`${(p[0]+side*-off*(.5+rnd())).toFixed(2)}% ${p[1].toFixed(2)}%`).join()},${side<0?'0 100.5%':'100% 100.5%'})`;
   [-1,1].forEach((s,i)=>{
     const piece=document.createElement('div');piece.className='piece '+(s<0?'l':'r');
@@ -42,7 +45,9 @@ function name(ar){
 }
 function assemble(){
   if(!motion)return;
-  gsap.from('.scrap',{x:()=>gsap.utils.random(-innerWidth*.5,innerWidth*.5),y:()=>gsap.utils.random(-innerHeight*.9,innerHeight*.5),rotation:()=>gsap.utils.random(-260,260),scale:2.1,opacity:0,duration:.95,ease:'expo.out',stagger:{each:.075,from:'random'},delay:.15,clearProps:'opacity'});
+  gsap.killTweensOf('.scrap');
+  gsap.from('.scrap',{x:()=>gsap.utils.random(-innerWidth*.5,innerWidth*.5),y:()=>gsap.utils.random(-innerHeight*.9,innerHeight*.5),rotation:()=>gsap.utils.random(-260,260),scale:2.1,opacity:0,duration:.95,ease:'expo.out',stagger:{each:.075,from:'random'},delay:.15,clearProps:'opacity',onComplete(){
+    $$('.scrap').forEach((e,i)=>gsap.to(e,{rotation:(i%2?'+=':'-=')+4,y:i%3?-7:7,duration:1.5+i%4*.3,ease:'sine.inOut',yoyo:true,repeat:-1}));}});
 }
 
 /* ---------- language ---------- */
@@ -60,6 +65,11 @@ function setLang(l,first){
 let saved;try{saved=localStorage.getItem('lang')}catch{}
 setLang(saved||(navigator.language||'').startsWith('ar')&&'ar'||'en',true);
 $('#lang').onclick=()=>setLang(root.lang==='ar'?'en':'ar');
+
+/* ---------- motion switch, only for devices that ask for less motion ---------- */
+if(reduce){const b=$('#motion');b.hidden=false;const k=calm?['Turn motion on','شغّل الحركة']:['Turn motion off','وقّف الحركة'];
+  b.dataset.en=k[0];b.dataset.ar=k[1];tr.push(b);b.textContent=k[root.lang==='ar'?1:0];
+  b.onclick=()=>{const v=calm?'on':'off';window.name='motion-'+v;try{localStorage.setItem('motion',v)}catch{} scrollTo(0,0);location.reload();};}
 
 /* ---------- certificate deck ---------- */
 const deck=$('#deck');let cards=$$('img',deck),busy=false;
@@ -79,8 +89,9 @@ if(motion){
   const go=(x,y,d=.6)=>gsap.to(pos,{x,y,duration:d,ease:'power2.out',overwrite:true,onUpdate:put});
   let held=false;
   lamp.addEventListener('pointermove',e=>{held=true;const r=lamp.getBoundingClientRect();go((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);});
-  lamp.addEventListener('pointerleave',()=>held=false);
-  ScrollTrigger.create({trigger:lamp,start:'top bottom',end:'bottom top',onUpdate(s){if(!held)go(50+34*Math.sin(s.progress*9),s.progress*100,.8);}});
+  ['pointerleave','pointercancel','pointerup'].forEach(n=>lamp.addEventListener(n,()=>{gsap.killTweensOf(pos);held=false;}));
+  const seen={isActive:false};new IntersectionObserver(e=>seen.isActive=e[e.length-1].isIntersecting).observe(lamp);
+  gsap.ticker.add(t=>{if(!seen.isActive||held)return;pos.x+=(50+36*Math.sin(t*.8)-pos.x)*.05;pos.y+=(50+34*Math.sin(t*1.3)-pos.y)*.05;put();});
 
   /* hero: depth on pointer and on scroll */
   const layers=[['.poster:not(.front),.poster.front',9],['.name',-22]];
