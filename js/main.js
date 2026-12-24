@@ -1,10 +1,10 @@
 {
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const root=document.documentElement;
-/* phones report "reduce" for Reduce Motion and often for battery saver: start still, but let the visitor turn motion on */
+/* motion runs on every device (owner's choice); devices that ask for less motion get an off switch in the footer */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let choice='';try{choice=localStorage.getItem('motion')||''}catch{} choice=choice||(/^motion-(on|off)$/.test(window.name)?window.name.slice(7):'');
-const calm=reduce&&choice!=='on';
+const calm=reduce&&choice==='off';
 const motion=!calm&&!!window.gsap&&!!window.ScrollTrigger;
 let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 if(motion){root.classList.add('motion');gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true});}
