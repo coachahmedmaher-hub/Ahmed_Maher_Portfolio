@@ -119,9 +119,16 @@ if(motion){
   ripOpen('.build','.guard',.6);ripOpen('.guard','.restore',2.4);
   tl.to({}, {duration:.55});
 
-  /* prints get slapped on the table */
-  $$('.table figure').forEach(f=>gsap.from(f,{scale:1.7,rotation:gsap.utils.random(-22,22),opacity:0,duration:.42,ease:'power4.in',scrollTrigger:{trigger:f,start:'top 82%'},
-    onComplete(){gsap.fromTo('.gym .table',{y:5},{y:0,duration:.35,ease:'elastic.out(1.4,.3)'});}}));
+  /* film strip: runs by itself, speeds up and reverses with the scroll, holds still under a finger or pointer */
+  const reel=$('.reel'),film=$('.film'),frames=$('.frames');
+  for(let i=0;i<2;i++){const f=frames.cloneNode(true);f.setAttribute('aria-hidden','true');$$('img',f).forEach(x=>x.alt='');reel.append(f);}
+  const run=gsap.to(reel,{yPercent:-100/3,duration:30,ease:'none',repeat:-1});run.totalTime(300);
+  let hold=false,dir=1,rate=1,on=false;
+  new IntersectionObserver(e=>on=e[e.length-1].isIntersecting).observe(film);
+  film.addEventListener('pointerenter',()=>hold=true);['pointerleave','pointerup','pointercancel'].forEach(n=>film.addEventListener(n,e=>{if(n!=='pointerup'||e.pointerType!=='mouse')hold=false;}));
+  let lastY=scrollY;
+  gsap.ticker.add(()=>{const v=scrollY-lastY;lastY=scrollY;if(Math.abs(v)>1)dir=v>0?1:-1;
+    const want=!on?0:Math.abs(v)>1?dir*(1+Math.min(5,Math.abs(v)*.12)):hold?0:dir;rate+=(want-rate)*.08;run.timeScale(rate);if(run.totalTime()<60)run.totalTime(run.totalTime()+240);});
 
   /* football: the ball leads you to the goal */
   const track=$('.track'),ball=$('.ball'),dist=()=>track.scrollWidth-innerWidth;

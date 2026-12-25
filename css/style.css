@@ -93,20 +93,25 @@ html[lang=ar] .note h2{font-size:clamp(24px,2vw,32px)}
 .rip{position:absolute;top:-34px;inset-inline:0;height:36px;z-index:3;pointer-events:none}
 .rip svg{width:100%;height:100%;display:block}
 
-/* gym */
+/* gym: Ahmed on the left, a vertical film strip running on the right */
 .gym,.papers{position:relative;background:var(--paper) url(../img/paper.webp);background-blend-mode:multiply;color:var(--ink)}
-.gym{padding:clamp(80px,calc(13*var(--svh)),150px) var(--gut) 90px}
-.gym-head{display:grid;grid-template-columns:1.25fr 1fr;gap:var(--gut);align-items:end}
-.gym-head p{max-width:34em}
-.table{position:relative;display:grid;grid-template-columns:repeat(12,1fr);margin-top:60px;row-gap:26px}
+.gym{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gut);padding:0 var(--gut)}
+.gym-head{grid-area:1/1;padding-top:calc(13*var(--svh))}
+.gym-head p{max-width:32em;margin-top:18px}
+.cutman{grid-area:2/1;align-self:end;justify-self:center;width:auto;height:calc(96*var(--svh));min-height:560px;max-width:none;margin-top:24px;filter:brightness(1.42) drop-shadow(0 0 1px #fff) drop-shadow(0 18px 20px #0006)}
+.film{grid-area:1/2/3/3;position:relative;overflow:hidden;margin-block:-1px}
+.tilt{position:absolute;inset:-6% 0;rotate:2.5deg}
+.reel{width:min(84%,640px);margin:0 auto}
+.frames{--hole:clamp(26px,3.6vw,54px);padding:0 calc(var(--hole)*1.25);background:#0d0c0c;position:relative;display:flow-root}
+.frames::before,.frames::after{content:"";position:absolute;top:0;bottom:0;width:calc(var(--hole)*.55);left:calc(var(--hole)*.35);
+  background:repeating-linear-gradient(#0000 0 calc(var(--hole)*.3),#dcdbd9 calc(var(--hole)*.3) calc(var(--hole)*.85),#0000 calc(var(--hole)*.85) calc(var(--hole)*1.1))}
+.frames::after{left:auto;right:calc(var(--hole)*.35)}
+.frames img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px;margin-bottom:14px}
+html:not(.motion) .film{overflow-y:auto}html:not(.motion) .tilt{inset:0;rotate:none}
 figure{position:relative;align-self:start;background:#fff;padding:10px 10px 12px;box-shadow:0 12px 26px #0005;color:var(--ink)}
 figure img{width:100%;aspect-ratio:4/3;object-fit:cover}
 figure::before{content:"";position:absolute;z-index:1;top:-15px;left:50%;width:104px;height:30px;margin-left:-52px;background:#d61a22e0;rotate:-3deg;clip-path:polygon(0 0,3% 25%,0 50%,3% 75%,0 100%,100% 100%,97% 75%,100% 50%,97% 25%,100% 0)}
 figcaption{font:400 22px/1.2 var(--hand);padding:10px 4px 0}
-.p1{grid-area:1/1/2/6;rotate:-2.5deg}.p2{grid-area:1/8/2/12;rotate:3deg;margin-top:50px}
-.p3{grid-area:2/1/3/5;rotate:2deg}.p4{grid-area:2/9/3/13;rotate:-3deg}
-.p5{grid-area:3/2/4/5;rotate:-4deg}.p6{grid-area:3/8/4/13;rotate:1.6deg}
-.cutman{grid-area:1/5/4/9;align-self:end;justify-self:center;width:88%;z-index:2;filter:brightness(1.42) drop-shadow(0 0 1px #fff) drop-shadow(0 18px 20px #0006);margin-bottom:-90px}
 
 /* football */
 .football{position:relative;background:#c30f18 url(../img/paper.webp);background-blend-mode:multiply;overflow-x:auto;overflow-y:hidden;height:calc(100*var(--svh));min-height:600px}
@@ -122,7 +127,6 @@ figcaption{font:400 22px/1.2 var(--hand);padding:10px 4px 0}
 .fb-text{position:relative;width:min(80vw,620px);flex:none;padding-inline-start:26px}
 .fb-text h2{font-size:clamp(64px,11vw,170px);margin-bottom:18px}
 html[lang=ar] .fb-text h2{font-size:clamp(54px,8vw,130px)}
-.p6 figcaption{text-align:end}
 .fb-text.small{background:#c0101a;width:min(74vw,400px);font:400 clamp(24px,2.2vw,34px)/1.35 var(--hand);padding:0}
 .goal{position:relative;flex:none;width:min(96vw,calc(86*var(--svh)));height:calc(78*var(--svh));align-self:flex-end;margin-bottom:26px;margin-inline-end:7vw;border:10px solid #fff;border-bottom:0;
   background:repeating-linear-gradient(45deg,#ffffff38 0 2px,transparent 2px 26px),repeating-linear-gradient(-45deg,#ffffff38 0 2px,transparent 2px 26px)}
@@ -191,11 +195,12 @@ footer{margin-top:90px;color:#a5a19e;text-align:center}
   .note{width:auto;inset-inline:16px;bottom:18px;padding:18px 20px 14px;rotate:-1deg}
   .note a{margin-top:4px}
   .pen{top:calc(9*var(--svh));bottom:auto}
-  .gym-head,.rec-text,.papers{grid-template-columns:minmax(0,1fr)}
-  .table{grid-template-columns:1fr 1fr;gap:34px 16px}
-  .table figure{grid-area:auto;margin:0}.p1,.p6{grid-column:1/-1!important}
-  .cutman{grid-area:auto;grid-column:1/-1;width:62%;margin-bottom:-6px;order:9}
-  .table{margin-bottom:-90px}
+  .rec-text,.papers{grid-template-columns:minmax(0,1fr)}
+  .gym{grid-template-columns:minmax(0,42fr) minmax(0,58fr);column-gap:0;padding:0}
+  .gym-head{grid-area:1/1/2/3;padding:70px var(--gut) 34px}
+  .cutman{height:auto;min-height:0;width:118%;margin:0 0 0 -8%;z-index:2}
+  .film{grid-area:2/2;min-height:calc(82*var(--svh))}
+  .reel{width:90%}
   .mosaic{grid-template-columns:1fr 1fr;grid-auto-rows:calc(32*var(--svh))}
   .rec-text ul{grid-column:1;grid-row:auto}
   .slot{padding:0 6px}
